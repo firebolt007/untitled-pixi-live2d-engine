@@ -252,3 +252,8 @@ To be removed from this list, open an issue.
 ## License
 
 [MIT](LICENSE)
+
+## Optional PNGTuber and local import
+
+This fork adds native Pixi PNGTuber objects and browser-local model import as
+optional package entries. See [the PNGTuber guide](pngtuber/README.md).

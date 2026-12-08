@@ -289,13 +289,18 @@ export class Live2DModel<IM extends InternalModel = InternalModel> extends Conta
    */
   static async from<M extends Live2DConstructor = typeof Live2DModel>(
     this: M,
-    source: string | JSONObject | ModelSettings,
+    source: string | JSONObject | ModelSettings | File[],
     options?: Live2DFactoryOptions
   ): Promise<InstanceType<M>> {
     const model = new this(options) as InstanceType<M>
 
-    await Live2DFactory.setupLive2DModel(model, source, options)
-    return model
+    try {
+      await Live2DFactory.setupLive2DModel(model, source, options)
+      return model
+    } catch (error) {
+      model.destroy({ children: true, texture: true, baseTexture: true })
+      throw error
+    }
   }
 
   /**
@@ -323,14 +328,17 @@ export class Live2DModel<IM extends InternalModel = InternalModel> extends Conta
    */
   static fromSync<M extends Live2DConstructor = typeof Live2DModel>(
     this: M,
-    source: string | JSONObject | ModelSettings,
+    source: string | JSONObject | ModelSettings | File[],
     options?: Live2DFactoryOptions
   ): InstanceType<M> {
     const model = new this(options) as InstanceType<M>
 
     void Live2DFactory.setupLive2DModel(model, source, options)
       .then(() => options?.onLoad?.())
-      .catch((err) => options?.onError?.(err as Error))
+      .catch((err) => {
+        model.destroy({ children: true, texture: true, baseTexture: true })
+        options?.onError?.(err as Error)
+      })
 
     return model
   }
@@ -570,7 +578,7 @@ export class Live2DModel<IM extends InternalModel = InternalModel> extends Conta
   collectRenderables(
     instructionSet: InstructionSet,
     renderer: Renderer,
-    currentLayer: RenderLayer
+    currentLayer: InstanceType<typeof RenderLayer>
   ): void {
     if (this.parentRenderLayer && this.parentRenderLayer !== currentLayer) {
       return
@@ -1257,7 +1265,7 @@ export class Live2DModel<IM extends InternalModel = InternalModel> extends Conta
     }
 
     this.automator.destroy()
-    this.internalModel.destroy()
+    this.internalModel?.destroy()
 
     super.destroy(options)
   }

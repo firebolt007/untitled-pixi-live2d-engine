@@ -262,3 +262,8 @@ fabric.properties
 !/Core/live2d.d.ts
 
 tests/
+
+# Python converter caches and local environment
+__pycache__/
+*.py[cod]
+/.venv-pngtuber/

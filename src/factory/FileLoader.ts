@@ -1,4 +1,4 @@
-import type { InternalModel, ModelSettings } from '@/cubism-common'
+import type { ModelSettings } from '@/cubism-common'
 import type { Live2DFactoryContext } from '@/factory'
 import { Live2DFactory } from '@/factory'
 import { resolveURL } from '@/utils'
@@ -74,33 +74,24 @@ export class FileLoader {
         throw new Error('"_objectURL" must be specified in ModelSettings')
       }
 
-      settings.validateFiles(files.map((file) => encodeURI(file.webkitRelativePath)))
+      const objectURL = settings._objectURL!
+      // Also release uploaded URLs when setup fails before modelLoaded.
+      context.live2dModel.once('destroy', () => {
+        URL.revokeObjectURL(objectURL)
+        for (const resourceURL of Object.values(FileLoader.filesMap[objectURL] ?? {})) {
+          URL.revokeObjectURL(resourceURL)
+        }
+        delete FileLoader.filesMap[objectURL]
+      })
 
+      settings.validateFiles(files.map((file) => encodeURI(file.webkitRelativePath)))
       FileLoader.upload(files, settings)
 
-      // override the default method to resolve URL from uploaded files
       settings.resolveURL = function (url) {
         return FileLoader.resolveURL(this._objectURL!, url)
       }
 
       context.source = settings
-
-      // clean up when destroying the model
-      context.live2dModel.once('modelLoaded', (internalModel: InternalModel) => {
-        internalModel.once('destroy', function (this: InternalModel) {
-          const objectURL = this.settings._objectURL!
-
-          URL.revokeObjectURL(objectURL)
-
-          if (FileLoader.filesMap[objectURL]) {
-            for (const resourceObjectURL of Object.values(FileLoader.filesMap[objectURL])) {
-              URL.revokeObjectURL(resourceObjectURL)
-            }
-          }
-
-          delete FileLoader.filesMap[objectURL]
-        })
-      })
     }
 
     return next()

@@ -233,7 +233,7 @@ export class Live2DFactory {
     )
 
     await runMiddlewares(Live2DFactory.live2DModelMiddlewares, {
-      live2dModel: live2dModel as Live2DModel,
+      live2dModel: live2dModel,
       source,
       options: options || {}
     })

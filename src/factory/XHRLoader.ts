@@ -107,7 +107,7 @@ export class XHRLoader {
     xhr.responseType = type
     xhr.onload = () => {
       if ((xhr.status === 200 || xhr.status === 0) && xhr.response) {
-        onload(xhr.response as unknown as T)
+        onload(xhr.response as T)
       } else {
         xhr.onerror?.(new ProgressEvent('error'))
       }

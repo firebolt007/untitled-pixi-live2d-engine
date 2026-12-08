@@ -108,7 +108,7 @@ export abstract class ExpressionManager<
     }
 
     if (this.expressions[index]) {
-      return this.expressions[index] as Expression
+      return this.expressions[index]
     }
 
     const expression = await this._loadExpression(index)

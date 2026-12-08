@@ -21,7 +21,7 @@ if (dtsPackageJson.version !== dtsGenValidatedVersion) {
 }
 
 const refFile = resolve(__dirname, '../src/common.ts')
-const patchFile = resolve(__dirname, '../node_modules/dts-bundle-generator/dist/compile-dts.js')
+const patchFile = require.resolve('dts-bundle-generator/dist/compile-dts.js')
 
 const typeRefs = readFileSync(refFile, 'utf8')
   .split('\n')
