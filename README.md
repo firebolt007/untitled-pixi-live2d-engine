@@ -257,3 +257,10 @@ To be removed from this list, open an issue.
 
 This fork adds native Pixi PNGTuber objects and browser-local model import as
 optional package entries. See [the PNGTuber guide](pngtuber/README.md).
+
+
+## Optional avatar adapters and image animation
+
+The optional `/avatar` entry gives Live2D, PNGTuber and images a common scene
+interface with separate expression and motion choices. `/image` exposes the image
+mesh and spritesheet renderer directly. See [the avatar adapter guide](AVATARS.md).

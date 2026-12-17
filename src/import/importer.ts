@@ -1,4 +1,5 @@
 import { PNGTuberImporter } from '../pngtuber/importer.js'
+import { imageAnimationConfig, imageFrameSize } from '../image/config.js'
 import { extractArchive } from './archive.js'
 import { inputFiles, normalizePath, PackageFiles, relativePath } from './assets.js'
 import type {
@@ -74,8 +75,19 @@ export class ModelImporter {
     const assets = new PackageFiles(input)
     if (/\.(png|jpe?g|webp|gif)$/i.test(entry)) {
       const image = await createImageBitmap(assets.get(entry))
-      image.close()
-      return { kind: 'image', entry, files: assets.select([entry]), emotions: [], warnings: [] }
+      try {
+        imageFrameSize(image.width, image.height, options.imageAnimation)
+      } finally {
+        image.close()
+      }
+      return {
+        kind: 'image',
+        entry,
+        files: assets.select([entry]),
+        emotions: [],
+        warnings: [],
+        imageAnimation: imageAnimationConfig(options.imageAnimation)
+      }
     }
     const settings = await assets.json<PNGSettings & CubismSettings>(entry)
     if (settings.model_type === 'pngtuber') {

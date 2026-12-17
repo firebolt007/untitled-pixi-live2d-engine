@@ -18,6 +18,14 @@
   },
   "homepage": "https://github.com/Untitled-Story/untitled-pixi-live2d-engine",
   "exports": {
+    "./image/config": {
+      "types": "./types/image/config.d.ts",
+      "import": "./dist/image/config.js"
+    },
+    "./image": {
+      "types": "./types/image/index.d.ts",
+      "import": "./dist/image/index.js"
+    },
     ".": {
       "types": "./types/index.d.ts",
       "import": "./dist/index.es.js",
@@ -45,6 +53,10 @@
     "./import": {
       "types": "./types/import/index.d.ts",
       "import": "./dist/import/index.js"
+    },
+    "./avatar": {
+      "types": "./types/avatar/index.d.ts",
+      "import": "./dist/avatar/index.js"
     }
   },
   "repository": {
@@ -78,7 +90,8 @@
     "types",
     "licenses",
     "THIRD_PARTY_NOTICES.md",
-    "pngtuber/README.md"
+    "pngtuber/README.md",
+    "AVATARS.md"
   ],
   "types": "types/index.d.ts",
   "peerDependencies": {

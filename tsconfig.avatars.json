@@ -11,8 +11,14 @@
     "outDir": "dist",
     "declaration": true,
     "declarationDir": "types",
-    "types": []
+    "types": [],
+    "noEmitOnError": true
   },
-  "include": ["src/import/**/*.ts", "src/pngtuber/**/*.ts"],
+  "include": [
+    "src/import/**/*.ts",
+    "src/pngtuber/**/*.ts",
+    "src/image/**/*.ts",
+    "src/avatar/**/*.ts"
+  ],
   "exclude": ["src/**/*.test.ts"]
 }
