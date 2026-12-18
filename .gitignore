@@ -267,3 +267,5 @@ tests/
 __pycache__/
 *.py[cod]
 /.venv-pngtuber/
+
+.DS_Store
