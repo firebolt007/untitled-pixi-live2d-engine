@@ -261,7 +261,7 @@ fabric.properties
 !/Core/README.md
 !/Core/live2d.d.ts
 
-tests/
+/tests/
 
 # Python converter caches and local environment
 __pycache__/

@@ -78,3 +78,16 @@ their endpoint-based rigid rest geometry; segmented bending, curvature, gravity,
 anchors and tiling are not reproduced. Advanced-lipsync sheets are cropped to one
 of their fourteen mouth frames; this is not phoneme detection. Re-import models
 converted before v3 to recover data omitted by the earlier converter.
+
+## Converter tests
+
+The converter needs Pillow. From the repository root:
+
+```sh
+python3 -m venv .venv-pngtuber
+.venv-pngtuber/bin/pip install -r pngtuber/requirements.txt
+.venv-pngtuber/bin/python -m unittest discover -s pngtuber/tests -v
+```
+
+Fixtures in `pngtuber/tests/fixtures/` are original CC0 artwork. Recreate them with
+`pngtuber/scripts/create_fixture.py` and `pngtuber/scripts/create_archive_fixtures.py`.

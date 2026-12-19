@@ -76,4 +76,4 @@ def create(destination: Path):
 
 
 if __name__ == '__main__':
-    create(Path(__file__).resolve().parents[1] / 'tests/fixtures/pngtuber')
+    create(Path(__file__).resolve().parents[1] / 'tests/fixtures')
