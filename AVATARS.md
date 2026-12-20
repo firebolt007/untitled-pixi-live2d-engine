@@ -67,7 +67,10 @@ and plugin registration are ready; it does not change the root Live2D API.
   are independent; source clips may still affect the same facial parameters.
 - PNGTuber expressions are imported source states. No additional motion selector
   is advertised; its existing physics, blink and speaking behaviors continue.
-- `ImageAvatarModel` supports Puppet, Breath, Float, Jelly and No deformation.
+- `ImageAvatarModel` exposes breath, inflate, elastic, shock wave, explosion and
+  shatter in that order, followed by No deformation. The `shockwave` ID is labeled
+  **shock wave**. Reactions play once and return to breathing. Inflate holds its
+  outward bulge with a small wobble and bob; it never pinches inward.
   `setMotion(null)` restores the imported preset. A single picture has no expression
   options. Sprite-sheet frame playback is configured through `imageAnimation` and
   remains independent of mesh presets. GIF input currently supplies a still texture.
@@ -75,7 +78,9 @@ and plugin registration are ready; it does not change the root Live2D API.
 The image class is also available directly from the optional `/image` export.
 It accepts an existing texture or `ImageAvatarModel.from(package, { ticker })`.
 It borrows constructor textures, owns resources created by `from`, and supports
-manual `update(deltaMS)` when no ticker is supplied.
+manual `update(deltaMS)` when no ticker is supplied. Hosts that initialize Pixi
+before creating models should import `pixi.js/mesh` and `pixi.js/graphics` before
+`Application.init()` to register the rendering pipes.
 
 Packages retain `kind`, `entry`, `files`, `emotions` and `warnings`, plus optional
 `motions` and image configuration. The registry stamps new imports `version: 1`.

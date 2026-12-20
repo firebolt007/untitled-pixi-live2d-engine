@@ -2,6 +2,12 @@ import { imageAnimationPresets } from './types.js'
 import type { ImageAnimationConfig, ImageAnimationOptions } from './types.js'
 export { imageAnimationPresets } from './types.js'
 
+/** Display order and names shared by runtime choices and cached image libraries. */
+export const imageMotionOptions = imageAnimationPresets.map((id) => ({
+  id,
+  label: id === 'shockwave' ? 'shock wave' : id === 'none' ? 'No deformation' : id
+}))
+
 function numberInRange(value: number, min: number, max: number, name: string): number {
   if (!Number.isFinite(value) || value < min || value > max)
     throw new Error(`${name} must be between ${min} and ${max}`)
@@ -9,7 +15,9 @@ function numberInRange(value: number, min: number, max: number, name: string): n
 }
 
 export function imageAnimationConfig(options: ImageAnimationOptions = {}): ImageAnimationConfig {
-  const preset = options.preset ?? 'puppet'
+  // Older stored image packages may still name a removed motion.
+  const legacyPreset = ['puppet', 'float', 'jelly'].includes(options.preset ?? '')
+  const preset = legacyPreset ? 'breath' : (options.preset ?? 'breath')
   if (!imageAnimationPresets.includes(preset)) throw new Error('Unknown image animation preset')
   if (options.followPointer !== undefined && typeof options.followPointer !== 'boolean')
     throw new Error('followPointer must be a boolean')
@@ -17,7 +25,7 @@ export function imageAnimationConfig(options: ImageAnimationOptions = {}): Image
     preset,
     intensity: numberInRange(options.intensity ?? 0.6, 0, 1, 'Intensity'),
     speed: numberInRange(options.speed ?? 1, 0.1, 3, 'Speed'),
-    followPointer: options.followPointer ?? true
+    followPointer: false
   }
   if (options.spritesheet) {
     const sheet = options.spritesheet

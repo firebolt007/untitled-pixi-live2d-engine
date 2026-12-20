@@ -66,12 +66,14 @@ test('legacy Cubism 2 and modern Cubism packages expose expressions and stable g
   }
   const image = await modelChoices(data('image'))
   expect(image.expressions).toEqual([])
-  expect(image.motions.map((option) => option.id)).toEqual([
-    'puppet',
-    'breath',
-    'float',
-    'jelly',
-    'none'
+  expect(image.motions).toEqual([
+    { id: 'breath', label: 'breath' },
+    { id: 'inflate', label: 'inflate' },
+    { id: 'elastic', label: 'elastic' },
+    { id: 'shockwave', label: 'shock wave' },
+    { id: 'explosion', label: 'explosion' },
+    { id: 'shatter', label: 'shatter' },
+    { id: 'none', label: 'No deformation' }
   ])
   expect((await modelChoices(data('pngtuber'))).motions).toEqual([])
 })

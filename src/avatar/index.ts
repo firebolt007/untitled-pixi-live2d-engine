@@ -33,10 +33,7 @@ export const imageAdapter: AvatarAdapter = {
           throw new Error('Unknown image motion')
         model.setMotion(id as (typeof imageAnimationPresets)[number] | null)
       },
-      setSpeaking: (value) => model.setSpeaking(value),
       setReducedMotion: (value) => model.setReducedMotion(value),
-      focus: (x, y) => model.focus(x, y),
-      clearFocus: () => model.clearFocus(),
       destroy: () => model.destroy()
     }
   }

@@ -1,5 +1,5 @@
 import type { CubismSettings, ModelPackage } from '../import/types.js'
-import { imageAnimationPresets } from '../image/types.js'
+import { imageMotionOptions } from '../image/config.js'
 import type { AvatarChoices } from './types.js'
 
 /** Also reads old stored packages, without rewriting the user's source files. */
@@ -7,16 +7,7 @@ export async function modelChoices(data: ModelPackage): Promise<AvatarChoices> {
   if (data.kind === 'image')
     return {
       expressions: [],
-      motions: imageAnimationPresets.map((id) => ({
-        id,
-        label: {
-          puppet: 'Puppet',
-          breath: 'Breath',
-          float: 'Float',
-          jelly: 'Jelly',
-          none: 'No deformation'
-        }[id]
-      }))
+      motions: imageMotionOptions.map((option) => ({ ...option }))
     }
   if (data.kind !== 'live2d') return { expressions: data.emotions, motions: data.motions ?? [] }
   if (data.motions) return { expressions: data.emotions, motions: data.motions }
