@@ -1,4 +1,4 @@
-import { imageAnimationPresets } from '../image/types.js'
+import { imageAnimationPresets, imageEffects } from '../image/types.js'
 import { toBrowserFiles } from '../import/assets.js'
 import { AvatarRegistry } from './registry.js'
 import { modelChoices } from './choices.js'
@@ -9,6 +9,7 @@ export type {
   AvatarAdapter,
   AvatarChoices,
   AvatarCreateContext,
+  AvatarEffectOptions,
   AvatarInstance,
   AvatarOption
 } from './types.js'
@@ -32,6 +33,11 @@ export const imageAdapter: AvatarAdapter = {
         if (id !== null && !imageAnimationPresets.some((preset) => preset === id))
           throw new Error('Unknown image motion')
         model.setMotion(id as (typeof imageAnimationPresets)[number] | null)
+      },
+      setEffect(id, options) {
+        if (id !== null && !imageEffects.some((effect) => effect === id))
+          throw new Error('Unknown image effect')
+        model.setEffect(id as (typeof imageEffects)[number] | null, options)
       },
       setReducedMotion: (value) => model.setReducedMotion(value),
       destroy: () => model.destroy()

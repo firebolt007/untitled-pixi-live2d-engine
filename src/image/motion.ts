@@ -26,14 +26,14 @@ export function variation(seed: number): number {
   return value - Math.floor(value)
 }
 
-/** Forward mesh equivalent of the demo's inverse bulge sampling. */
-export function inflatedRadius(radius: number, strength: number): number {
-  if (radius === 0 || radius >= 155 || strength === 0) return radius
+/** Forward mesh equivalent of the demo's inverse bulge sampling. Reach is in 256-unit space. */
+export function inflatedRadius(radius: number, strength: number, reach = 155): number {
+  if (radius === 0 || radius >= reach || strength === 0) return radius
   let low = radius
-  let high = 155
+  let high = reach
   for (let step = 0; step < 12; step++) {
     const target = (low + high) / 2
-    const sample = target * (1 - strength * (1 - target / 155) ** 2)
+    const sample = target * (1 - strength * (1 - target / reach) ** 2)
     if (sample < radius) low = target
     else high = target
   }

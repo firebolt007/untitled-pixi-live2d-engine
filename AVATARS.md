@@ -51,8 +51,8 @@ or creating that format:
   remains in `ModelImporter`. New archive manifest formats need importer support
   as well as an adapter. Use a distinct extension for an unambiguous custom importer.
 
-`AvatarInstance` can expose `setExpression`, `setMotion`, `setSpeaking`, `focus`,
-`clearFocus`, `supportsMouseTracking` and `setReducedMotion`. `presentation` is an
+`AvatarInstance` can expose `setExpression`, `setMotion`, `setEffect`, `setSpeaking`,
+`focus`, `clearFocus`, `supportsMouseTracking` and `setReducedMotion`. `presentation` is an
 optional host layout hint: `portrait`, `framed` or `full`. Destroy owned textures,
 geometry and ticker subscriptions in `destroy`; do not destroy the caller's ticker.
 
@@ -74,6 +74,35 @@ and plugin registration are ready; it does not change the root Live2D API.
   `setMotion(null)` restores the imported preset. A single picture has no expression
   options. Sprite-sheet frame playback is configured through `imageAnimation` and
   remains independent of mesh presets. GIF input currently supplies a still texture.
+
+### Image effects
+
+`ImageAvatarModel.setEffect(effect, options)`, and the image adapter's optional
+`setEffect`, adds a movement on top of the motion preset for psychological states.
+The preset keeps running underneath. `setEffect(null)` removes the effect, and every
+call restarts the effect's clock.
+
+| Effect | Movement |
+| --- | --- |
+| `hop` | a small hop every 0.9s, a stretch in the air and a squash on landing |
+| `swell` | swells around the face with the inflate timing, then settles after about 3.4s |
+| `nag` | three beats around the face, each puffing out then pulling in, then a pause |
+| `puff` | the whole figure puffs up a little in 0.6s and stays expanded |
+| `jolt` | one hard jolt, then still and a little drained of colour |
+| `sink` | sinks and slumps while the colour drains to grey-blue |
+| `droop` | slow, heavy breathing while the top sags and leans |
+| `push` | a slow push-in toward the viewer, then still |
+| `ripple` | a light, slow shock wave with a faint ring, every 2.6s |
+| `heartbeat` | the chest bulges at the heart on each lub-dub and the body pulses |
+| `melt` | a faint tremble while the lower half melts and the colours cool |
+
+Options place an effect on the picture, as shares of its width and height: `face`
+(default `{ x: 0.5, y: 0.3 }`) for swell, nag and puff, and `heart` (default
+`{ x: 0.4, y: 0.66 }`) for heartbeat. Values outside 0 to 1 throw. Effects scale
+with the imported intensity. Intensity 0 and reduced motion turn them off and restore
+the plain picture. Colour changes use the picture's tint. Only `ripple` adds a child
+layer, created on first use. `nagBeat(time)` and `heartbeat(time)` are exported so a
+host can keep its own symbols in time with `nag` and `heartbeat`.
 
 The image class is also available directly from the optional `/image` export.
 It accepts an existing texture or `ImageAvatarModel.from(package, { ticker })`.

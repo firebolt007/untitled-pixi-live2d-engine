@@ -9,6 +9,11 @@ export interface AvatarChoices {
   expressions: AvatarOption[]
   motions: AvatarOption[]
 }
+/** Where an effect sits on the picture, as shares of its width and height (0 to 1). */
+export interface AvatarEffectOptions {
+  face?: { x: number; y: number }
+  heart?: { x: number; y: number }
+}
 /** One scene object; no canvas, collection policy or independent animation loop. */
 export interface AvatarInstance {
   view: Container
@@ -18,6 +23,8 @@ export interface AvatarInstance {
   readonly supportsMouseTracking?: boolean
   setExpression?(id: string | null): void | Promise<void>
   setMotion?(id: string | null): void | Promise<void>
+  /** Extra movement on top of the motion (images: hop, swell, …); null removes it. */
+  setEffect?(id: string | null, options?: AvatarEffectOptions): void
   setSpeaking?(speaking: boolean): void
   setReducedMotion?(reduced: boolean): void
   focus?(x: number, y: number): void

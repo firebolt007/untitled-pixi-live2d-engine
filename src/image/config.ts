@@ -1,6 +1,12 @@
 import { imageAnimationPresets } from './types.js'
-import type { ImageAnimationConfig, ImageAnimationOptions } from './types.js'
-export { imageAnimationPresets } from './types.js'
+import type {
+  ImageAnimationConfig,
+  ImageAnimationOptions,
+  ImageEffectOptions,
+  ImagePoint
+} from './types.js'
+export { imageAnimationPresets, imageEffects } from './types.js'
+export { heartbeat, nagBeat, nagTiming } from './effects.js'
 
 /** Display order and names shared by runtime choices and cached image libraries. */
 export const imageMotionOptions = imageAnimationPresets.map((id) => ({
@@ -61,4 +67,24 @@ export function imageFrameSize(
   if (!(width > 0) || !(height > 0) || width % columns || height % rows)
     throw new Error('Image dimensions must divide evenly into the sprite sheet grid')
   return { width: width / columns, height: height / rows }
+}
+
+/** Defaults for pictures whose face and heart positions are unknown. */
+export const defaultImageFace: Readonly<ImagePoint> = Object.freeze({ x: 0.5, y: 0.3 })
+export const defaultImageHeart: Readonly<ImagePoint> = Object.freeze({ x: 0.4, y: 0.66 })
+
+function imagePoint(point: ImagePoint | undefined, fallback: ImagePoint, name: string): ImagePoint {
+  if (point === undefined) return { x: fallback.x, y: fallback.y }
+  return {
+    x: numberInRange(point.x, 0, 1, `${name}.x`),
+    y: numberInRange(point.y, 0, 1, `${name}.y`)
+  }
+}
+
+/** Validates effect placement; missing points use the defaults. */
+export function imageEffectConfig(options: ImageEffectOptions = {}): Required<ImageEffectOptions> {
+  return {
+    face: imagePoint(options.face, defaultImageFace, 'face'),
+    heart: imagePoint(options.heart, defaultImageHeart, 'heart')
+  }
 }

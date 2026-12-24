@@ -35,3 +35,37 @@ export interface ImageAnimationConfig {
   followPointer: boolean
   spritesheet?: Required<ImageSpriteSheet>
 }
+
+/**
+ * Extra movements layered on top of a motion preset, used for psychological states:
+ * hop (happy), swell (confused), nag (nagging), puff (smug), jolt (shocked), sink (gloomy),
+ * droop (bored), push (serious), ripple (a light shock wave), heartbeat (lovestruck), melt (afraid).
+ */
+export const imageEffects = [
+  'hop',
+  'swell',
+  'nag',
+  'puff',
+  'jolt',
+  'sink',
+  'droop',
+  'push',
+  'ripple',
+  'heartbeat',
+  'melt'
+] as const
+export type ImageEffect = (typeof imageEffects)[number]
+
+/** A point on the picture, as shares of its width and height (0 to 1). */
+export interface ImagePoint {
+  x: number
+  y: number
+}
+
+/** Serializable placement of an effect on one picture. */
+export interface ImageEffectOptions {
+  /** Where the face probably is; swell, nag and puff grow around it. Default 50% across, 30% down. */
+  face?: ImagePoint
+  /** Where the heart is; heartbeat pulses there. Default 40% across, 66% down. */
+  heart?: ImagePoint
+}

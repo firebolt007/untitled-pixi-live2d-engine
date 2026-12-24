@@ -1,10 +1,18 @@
-import { AnimatedSprite, Container, MeshPlane, Rectangle, Texture, Ticker } from 'pixi.js'
+import { AnimatedSprite, Container, Graphics, MeshPlane, Rectangle, Texture, Ticker } from 'pixi.js'
 import type { DestroyOptions } from 'pixi.js'
 import type { ModelPackage } from '../import/types.js'
-import { imageAnimationConfig, imageFrameSize } from './config.js'
+import { imageAnimationConfig, imageEffectConfig, imageFrameSize } from './config.js'
+import { applyImageEffect } from './effects.js'
 import { ImageMotionEffects } from './ImageMotionEffects.js'
 import { clamp, imageMotionDuration, inflatedRadius, smooth } from './motion.js'
-import type { ImageAnimationConfig, ImageAnimationOptions, ImageAnimationPreset } from './types.js'
+import { imageEffects } from './types.js'
+import type {
+  ImageAnimationConfig,
+  ImageAnimationOptions,
+  ImageAnimationPreset,
+  ImageEffect,
+  ImageEffectOptions
+} from './types.js'
 
 /** Image mesh reactions, particles and frame playback. Uses only the caller's ticker. */
 export class ImageAvatarModel extends Container {
@@ -20,6 +28,10 @@ export class ImageAvatarModel extends Container {
   private elapsed = 0
   private reducedMotion = false
   private motionEffects?: ImageMotionEffects
+  private effect: ImageEffect | null = null
+  private effectSettings = imageEffectConfig()
+  private effectElapsed = 0
+  private effectLayer?: Graphics
   readonly supportsMouseTracking = false
 
   /** The input texture is borrowed. This class owns geometry and cropped frame textures. */
@@ -95,10 +107,24 @@ export class ImageAvatarModel extends Container {
     this.deform()
   }
 
+  /**
+   * Adds a movement on top of the motion preset, for psychological states; null removes it.
+   * The effect's clock restarts on every call. Options place the face and heart on this picture.
+   */
+  setEffect(effect: ImageEffect | null, options: ImageEffectOptions = {}): void {
+    if (effect !== null && !imageEffects.includes(effect)) throw new Error('Unknown image effect')
+    const settings = imageEffectConfig(options) // validate before changing anything
+    this.effect = effect
+    this.effectSettings = settings
+    this.effectElapsed = 0
+    this.deform()
+  }
+
   setReducedMotion(reduced: boolean): void {
     if (this.reducedMotion === reduced) return
     this.reducedMotion = reduced
     this.elapsed = 0
+    this.effectElapsed = 0
     this.player.gotoAndStop(0)
     this.plane.texture = this.player.texture
     if (!reduced) this.player.play()
@@ -114,6 +140,7 @@ export class ImageAvatarModel extends Container {
     if (this.destroyed || this.reducedMotion || !Number.isFinite(deltaMS) || deltaMS <= 0) return
     const delta = Math.min(deltaMS, 50)
     this.elapsed += (delta * this.config.speed) / 1000
+    if (this.effect) this.effectElapsed += (delta * this.config.speed) / 1000
     if (this.config.spritesheet) {
       this.frameClock.deltaTime = delta / (1000 / 60)
       this.player.update(this.frameClock)
@@ -176,6 +203,43 @@ export class ImageAvatarModel extends Container {
     }
     this.plane.geometry.getBuffer('aPosition').update()
     if (active) this.applyReaction(preset, time, effectStrength)
+    this.applyEffect()
+  }
+
+  /** The effect runs after the preset, adding to its mesh and plane transform. */
+  private applyEffect(): void {
+    const plane = this.plane
+    const strength = this.reducedMotion ? 0 : this.config.intensity / 0.6
+    const result =
+      this.effect && strength > 0
+        ? applyImageEffect(
+            this.effect,
+            this.effectElapsed,
+            {
+              positions: plane.geometry.positions,
+              plane,
+              width: this.modelWidth,
+              height: this.modelHeight
+            },
+            { ...this.effectSettings, strength }
+          )
+        : { tint: 0xffffff }
+    if (this.effect && strength > 0) plane.geometry.getBuffer('aPosition').update()
+    plane.tint = result.tint
+    if (result.ring) {
+      // Created on first use, so pictures without a ripple get no extra layer.
+      const layer = (this.effectLayer ??= this.addChild(new Graphics()))
+      layer.clear()
+      layer.visible = true
+      layer.position.set(this.modelWidth / 2, this.modelHeight / 2)
+      layer.scale.set(this.modelWidth / 256, this.modelHeight / 256)
+      layer
+        .circle(0, 7, result.ring.radius)
+        .stroke({ color: 0xf5b8cf, width: 3, alpha: result.ring.alpha })
+    } else if (this.effectLayer) {
+      this.effectLayer.clear()
+      this.effectLayer.visible = false
+    }
   }
 
   private applyReaction(preset: ImageAnimationPreset, time: number, strength: number): void {
@@ -224,6 +288,7 @@ export class ImageAvatarModel extends Container {
     this.plane.destroy()
     geometry.destroy()
     this.motionEffects?.destroy()
+    this.effectLayer?.destroy()
     this.frames.forEach((frame) => frame.destroy(false))
     super.destroy(options)
   }
