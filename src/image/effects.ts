@@ -1,3 +1,4 @@
+import type { EdgeFrame } from './ImageEdgeEffects.js'
 import { clamp, inflatedRadius, smooth } from './motion.js'
 import type { ImageEffect, ImagePoint } from './types.js'
 
@@ -25,6 +26,8 @@ export interface EffectResult {
   tint: number
   /** A faint ring to draw (ripple), in the picture's 256-unit space around its centre. */
   ring?: { radius: number; alpha: number }
+  /** Values for the edge filter (jelly, heartRipple); amplitudes in picture pixels. */
+  edge?: EdgeFrame
 }
 
 const WHITE = 0xffffff
@@ -235,6 +238,39 @@ export function applyImageEffect(
       }
       plane.scale.set(plane.scale.x * (1 + 0.025 * beat), plane.scale.y * (1 - 0.018 * beat))
       return { tint: WHITE }
+    }
+    case 'jelly':
+      // Only the thin band along the outline sways (the engine's old Jelly motion); warmth
+      // arrives slowly after the jelly has started, then stays.
+      return {
+        tint: mix(WHITE, 0xffe6d0, smooth((t - 0.5) / 1.8) * colour),
+        edge: {
+          jellyAmp: 5 * s * smooth(t / 0.5),
+          jellyTime: t,
+          heartFront: 0,
+          heartAmp: 0,
+          heartShade: 0
+        }
+      }
+    case 'heartRipple': {
+      // One light ripple from the heart, slowing as it nears halfway to the edge, where it fades;
+      // a little warmth arrives with it and stays.
+      const rt = t - 0.2
+      const edge: EdgeFrame = {
+        jellyAmp: 0,
+        jellyTime: 0,
+        heartFront: 0,
+        heartAmp: 0,
+        heartShade: 0
+      }
+      if (rt > 0 && rt < 1.3) {
+        const p = rt / 1.3
+        const envelope = smooth(rt / 0.15) * (1 - smooth((p - 0.6) / 0.4))
+        edge.heartFront = 0.5 * (1 - (1 - p) ** 2)
+        edge.heartAmp = 3 * s * envelope
+        edge.heartShade = 0.05 * colour * envelope
+      }
+      return { tint: mix(WHITE, 0xfff0e2, smooth((t - 0.2) / 1.6) * colour), edge }
     }
     case 'melt': {
       // Faint tremble in bursts; the lower half melts and drips; colours cool.

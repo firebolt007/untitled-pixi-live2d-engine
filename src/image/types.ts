@@ -39,7 +39,10 @@ export interface ImageAnimationConfig {
 /**
  * Extra movements layered on top of a motion preset, used for psychological states:
  * hop (happy), swell (confused), nag (nagging), puff (smug), jolt (shocked), sink (gloomy),
- * droop (bored), push (serious), ripple (a light shock wave), heartbeat (lovestruck), melt (afraid).
+ * droop (bored), push (serious), ripple (a light shock wave), heartbeat (lovestruck), melt (afraid),
+ * jelly (touched: the thin band along the outline sways) and heartRipple (a light ripple from the
+ * heart to halfway to the edge). jelly and heartRipple need a WebGL renderer and the picture's
+ * pixels; elsewhere only their colour change shows.
  */
 export const imageEffects = [
   'hop',
@@ -52,7 +55,9 @@ export const imageEffects = [
   'push',
   'ripple',
   'heartbeat',
-  'melt'
+  'melt',
+  'jelly',
+  'heartRipple'
 ] as const
 export type ImageEffect = (typeof imageEffects)[number]
 
@@ -66,6 +71,6 @@ export interface ImagePoint {
 export interface ImageEffectOptions {
   /** Where the face probably is; swell, nag and puff grow around it. Default 50% across, 30% down. */
   face?: ImagePoint
-  /** Where the heart is; heartbeat pulses there. Default 40% across, 66% down. */
+  /** Where the heart is; heartbeat and heartRipple start there. Default 40% across, 66% down. */
   heart?: ImagePoint
 }

@@ -2,7 +2,8 @@ import { AnimatedSprite, Container, Graphics, MeshPlane, Rectangle, Texture, Tic
 import type { DestroyOptions } from 'pixi.js'
 import type { ModelPackage } from '../import/types.js'
 import { imageAnimationConfig, imageEffectConfig, imageFrameSize } from './config.js'
-import { applyImageEffect } from './effects.js'
+import { applyImageEffect, type EffectResult } from './effects.js'
+import { ImageEdgeEffects } from './ImageEdgeEffects.js'
 import { ImageMotionEffects } from './ImageMotionEffects.js'
 import { clamp, imageMotionDuration, inflatedRadius, smooth } from './motion.js'
 import { imageEffects } from './types.js'
@@ -32,6 +33,8 @@ export class ImageAvatarModel extends Container {
   private effectSettings = imageEffectConfig()
   private effectElapsed = 0
   private effectLayer?: Graphics
+  /** Built on first use of jelly or heartRipple; null when the pixels cannot be read here. */
+  private edgeEffects?: ImageEdgeEffects | null
   readonly supportsMouseTracking = false
 
   /** The input texture is borrowed. This class owns geometry and cropped frame textures. */
@@ -206,6 +209,22 @@ export class ImageAvatarModel extends Container {
     this.applyEffect()
   }
 
+  /** Attaches the edge filter while jelly or heartRipple runs, and detaches it otherwise. */
+  private applyEdge(edge: EffectResult['edge']): void {
+    const plane = this.plane
+    if (!edge) {
+      if (this.edgeEffects && plane.filters?.length) plane.filters = null
+      return
+    }
+    if (this.edgeEffects === undefined)
+      this.edgeEffects = ImageEdgeEffects.create(this, this.frames[0]!, this.effectSettings.heart)
+    if (!this.edgeEffects) return
+    this.edgeEffects.setHeart(this.effectSettings.heart)
+    const scale = Math.hypot(this.worldTransform.a, this.worldTransform.b) || 1
+    this.edgeEffects.update(edge, scale)
+    if (!plane.filters?.length) plane.filters = [this.edgeEffects.filter]
+  }
+
   /** The effect runs after the preset, adding to its mesh and plane transform. */
   private applyEffect(): void {
     const plane = this.plane
@@ -226,6 +245,7 @@ export class ImageAvatarModel extends Container {
         : { tint: 0xffffff }
     if (this.effect && strength > 0) plane.geometry.getBuffer('aPosition').update()
     plane.tint = result.tint
+    this.applyEdge(result.edge)
     if (result.ring) {
       // Created on first use, so pictures without a ripple get no extra layer.
       const layer = (this.effectLayer ??= this.addChild(new Graphics()))
@@ -289,6 +309,10 @@ export class ImageAvatarModel extends Container {
     geometry.destroy()
     this.motionEffects?.destroy()
     this.effectLayer?.destroy()
+    if (this.edgeEffects) {
+      this.plane.filters = null
+      this.edgeEffects.destroy()
+    }
     this.frames.forEach((frame) => frame.destroy(false))
     super.destroy(options)
   }

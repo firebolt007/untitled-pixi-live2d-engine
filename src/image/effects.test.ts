@@ -36,7 +36,9 @@ const active: Record<ImageEffect, number> = {
   push: 1000,
   ripple: 400,
   heartbeat: 1000,
-  melt: 1000
+  melt: 1000,
+  jelly: 1000, // without readable pixels (as here) only the warm tint shows
+  heartRipple: 1000
 }
 
 test('every effect moves the picture on top of its preset, and removing it restores the preset pose', () => {
@@ -169,4 +171,23 @@ test('heartbeat: a strong beat, a softer one, then rest, every 0.95s', () => {
   expect(heartbeat(0.285)).toBeGreaterThan(0)
   expect(heartbeat(0.6)).toBe(0)
   expect(heartbeat(0.95 + 0.07)).toBeCloseTo(heartbeat(0.07), 6)
+})
+
+test('jelly and heartRipple only warm the colour when the picture cannot be read, without extra layers', () => {
+  const source = texture()
+  for (const effect of ['jelly', 'heartRipple'] as const) {
+    const model = new ImageAvatarModel(source, { preset: 'none' })
+    model.setMotion('none')
+    const rest = positions(model)
+    model.setEffect(effect)
+    advance(model, 2500)
+    expect(positions(model)).toEqual(rest)
+    expect(plane(model).tint).not.toBe(0xffffff)
+    expect(plane(model).filters ?? []).toHaveLength(0)
+    expect(model.children).toHaveLength(1)
+    model.setEffect(null)
+    expect(plane(model).tint).toBe(0xffffff)
+    model.destroy()
+  }
+  source.destroy(true)
 })

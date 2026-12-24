@@ -95,14 +95,24 @@ call restarts the effect's clock.
 | `ripple` | a light, slow shock wave with a faint ring, every 2.6s |
 | `heartbeat` | the chest bulges at the heart on each lub-dub and the body pulses |
 | `melt` | a faint tremble while the lower half melts and the colours cool |
+| `jelly` | only a thin band along the outline sways like jelly; warmth arrives slowly |
+| `heartRipple` | one light ripple from the heart that fades halfway to the edge; a little warmth |
 
 Options place an effect on the picture, as shares of its width and height: `face`
 (default `{ x: 0.5, y: 0.3 }`) for swell, nag and puff, and `heart` (default
-`{ x: 0.4, y: 0.66 }`) for heartbeat. Values outside 0 to 1 throw. Effects scale
+`{ x: 0.4, y: 0.66 }`) for heartbeat and heartRipple. Values outside 0 to 1 throw. Effects scale
 with the imported intensity. Intensity 0 and reduced motion turn them off and restore
 the plain picture. Colour changes use the picture's tint. Only `ripple` adds a child
 layer, created on first use. `nagBeat(time)` and `heartbeat(time)` are exported so a
 host can keep its own symbols in time with `nag` and `heartbeat`.
+
+`jelly` and `heartRipple` move pixels near the outline, which the mesh is too coarse
+for. On first use they read the first frame's pixels, build a small map of the
+outline (at most 1024 pixels on its longest side), and attach a WebGL filter to the
+picture while they run. The picture's own border does not count as an outline, so a
+body cut off at the bottom stays still there. Where the pixels cannot be read, as in
+tests without a canvas, only their colour change shows. A sprite sheet uses its first
+frame's outline.
 
 The image class is also available directly from the optional `/image` export.
 It accepts an existing texture or `ImageAvatarModel.from(package, { ticker })`.
